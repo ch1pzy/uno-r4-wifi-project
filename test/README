@@ -1,0 +1,93 @@
+
+This directory is intended for PlatformIO Test Runner and project tests.
+
+Unit Testing is a software testing method by which individual units of
+source code, sets of one or more MCU program modules together with associated
+control data, usage procedures, and operating procedures, are tested to
+determine whether they are fit for use. Unit testing finds problems early
+in the development cycle.
+
+More information about PlatformIO Unit Testing:
+- https://docs.platformio.org/en/latest/advanced/unit-testing/index.html
+
+
+
+Here is a comprehensive prompt template designed to feed directly into an AI coding assistant. It forces a staged, analytical review of your embedded C++ code and notes before generating a single line of production code.
+
+---
+
+### Master Prompt Template
+
+```markdown
+# Role & Objective
+You are a Principal Embedded Systems Architect and Firmware QA Lead. 
+Your objective is to ingest our existing Arduino C++ codebase alongside an informal system ideas/requirements document, analyze the technical delta, resolve gaps, and produce a bulletproof, phased Implementation and Verification Plan.
+
+Do NOT write production replacement code yet. Your sole task right now is technical analysis, requirements synthesis, risk modeling, and planning.
+
+---
+
+### Ingested Context
+1. **Existing Codebase:** [Paste code files / repository context / header definitions here]
+2. **Brainstorm & Draft Requirements:** refer to "table tennis robot software ideas and example notes.md" document in the main directory of this project
+3. **Hardware & Environment Constraints:** Using Arduino uno_r4_wifi, work with clock speed, RAM/Flash limits, critical GPIOs, external sensors/peripherals, RTOS vs. bare-metal loop]
+ there is 1 Servo to rotate ball firing head in doing so this imparts left or right spin on to the ball, as the 2 brushless motors are normally directly above and below the ball path. 2 more servos are used to contthe angle of the ball firing head, 1 for left and right, 1 for up and down. there is also a third servro that is cycled up and down as the ball feeder reloading the ball tube. 
+ These are all connected to an Adafruit PWM Servo controller.
+ Potiential to add a light / optical tigger in the ball path just before the balls are grabbed by the motors and fired if this is deemed necessary. 
+ as part ofr the ballfeeder, there is a stepper motor that runs in paralel with the ball feeder that just spins in the 1 direction and speed to agitate the  the balls and ensure they fall down in to the feeder. 
+ dual brushless motors for ball firing connected to 2 BLheli  PWM Speed controllers configured in 3d mode so that nuetral (center) is 0 motor output and 100% is full output power forwards and 0% is full reverse motor output. those are also connected to the PWM Servo controller as regular servo's but using a different library.
+ 16x2 LCD for output and menu navigation
+ Rotary Encoder for input selection
+
+---
+
+### Execution Directives
+
+Execute your response strictly across the following five phases:
+
+#### Phase 1: Architectural Gap Analysis & Feature Reconciliation
+- Map each brainstormed requirement against the current implementation.
+- Identify architectural mismatches (e.g., blocking `delay()` vs. non-blocking state machines, timer/interrupt collisions, volatile variable hygiene, memory/SRAM limitations).
+- Categorize requirements into:
+  - **Native Fit** (minimal refactoring required)
+  - **Structural Refactor** (requires state machine, class redesign, or ISR modifications)
+  - **Hardware Bound** (constrained by MCU pinout, bus speed, or memory)
+
+#### Phase 2: Technical Dependencies & Outstanding Ambiguities
+- Formulate a prioritized list of **Clarification Questions** where the brainstorm notes leave hardware or logic behavior undefined (e.g., edge cases, fail-safe defaults, debounce strategies, comms loss behavior).
+- Define all hard **Technical Dependencies** (libraries, hardware revisions, sensor sample rates, EEPROM schema changes).
+
+#### Phase 3: Risk Assessment & Human-Interaction Minimization
+Create a structured matrix evaluating implementation and deployment risks:
+- **Risk Category** (e.g., Timing/Jitter, Watchdog Timeouts, Memory Leaks/Heap Fragmentation, Hardware Damage/Overcurrent, Concurrency/Race Conditions).
+- **Likelihood & Impact** (High / Med / Low).
+- **Mitigation Strategy:** Algorithmic safeguards, defensive coding standards, watchdog setups, or assertions.
+- **Human Touchpoint Strategy:** Identify where manual intervention is unavoidable (e.g., physical calibration, bench probe testing, emergency stop verification), and outline software tooling (e.g., automated Serial CLI calibration commands, debug toggles) to minimize manual burden.
+
+#### Phase 4: Phased Implementation Plan
+Outline a sequential, rollback-safe implementation roadmap broken down into atomic steps:
+- Each stage must define:
+  1. **Scope of Changes:** Specific functions, classes, or files modified.
+  2. **Architectural Pattern:** State transitions, ring buffers, event queues, etc.
+  3. **Rollback Criterion:** Clear threshold for reverting changes.
+
+#### Phase 5: Verification & End-to-End Test Plan
+Provide a multi-layered testing regimen:
+1. **Static & Unit Testing:** Mocking hardware calls (`digitalRead`, `millis`), logic assertions, boundary conditions.
+2. **Hardware-in-the-Loop (HIL) & Integration:** Bench setup validation, serial telemetry verification, stress/soak testing (e.g., memory stability over 24+ hours).
+3. **Fail-Safe & Fault Injection:** Simulated sensor drops, brownout behavior, corrupted serial frames.
+
+---
+
+### Output Requirements
+- Use concrete technical terminology (specific registers, data structures, interrupt handlers, bitwise operations).
+- Keep descriptions operational, structured, and free of high-level filler.
+
+```
+
+---
+
+### Key Considerations:
+
+* **Memory & Framework:** As stated in `Hardware Constraints`  an Arduino Uno R4 is the MCU inuse for this project,ensure to  flag dynamic allocation (heap fragmentation) vs. static buffers appropriately.
+* **Non-Blocking Architecture:** The current codebase, and assumed future state of the codebase is very timing sensitive, as such, ensure that blocking calls (`delay()`, busy-waiting `while` loops) are treated as critical risks during Phase 1.
