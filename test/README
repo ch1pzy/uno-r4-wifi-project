@@ -28,7 +28,7 @@ Do NOT write production replacement code yet. Your sole task right now is techni
 ---
 
 ### Ingested Context
-1. **Existing Codebase:** [Paste code files / repository context / header definitions here]
+1. **Existing Codebase:** 
 2. **Brainstorm & Draft Requirements:** refer to "table tennis robot software ideas and example notes.md" document in the main directory of this project
 3. **Hardware & Environment Constraints:** Using Arduino uno_r4_wifi, work with clock speed, RAM/Flash limits, critical GPIOs, external sensors/peripherals, RTOS vs. bare-metal loop]
  there is 1 Servo to rotate ball firing head in doing so this imparts left or right spin on to the ball, as the 2 brushless motors are normally directly above and below the ball path. 2 more servos are used to contthe angle of the ball firing head, 1 for left and right, 1 for up and down. there is also a third servro that is cycled up and down as the ball feeder reloading the ball tube. 
