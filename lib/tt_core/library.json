@@ -3,7 +3,6 @@
   "version": "0.1.0",
   "description": "Portable zero-heap C++17 core logic and HAL interfaces for the Table Tennis Robot firmware.",
   "frameworks": "*",
-<<<<<<< HEAD
   "platforms": "*",
   "build": {
     "flags": [
@@ -18,7 +17,4 @@
       "-fno-rtti"
     ]
   }
-=======
-  "platforms": "*"
->>>>>>> 61ccb7d4b23b20af291bf2040d05c3a7b8f81169
 }

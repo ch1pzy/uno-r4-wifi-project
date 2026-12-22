@@ -11,9 +11,9 @@
 | Path | Responsibility | Arduino Dependency |
 | :--- | :--- | :---: |
 | `include/board_config.h` | Single source of truth for GPIO pinout, I2C addresses, PCA9685 channels, safety clamps, calibrated axis defaults, NVIC priorities, and `static_assert` invariants. | None |
-| `lib/tt_core/` | Portable pure C++17 core logic (types, lock-free SPSC queue, HAL interfaces, transport-agnostic `CommandBus`, and future kinematics/FSM/schema/CLI/LCD-shadow modules). | None |
-| `src/` | Renesas RA4M1 hardware drivers, ISRs, safety supervisor, UI view, and `setup()` / `loop()`. (Legacy `My-TT-Robot-v3.cpp` remains runnable until Stages 1–6 replace it.) | Yes |
-| `test/test_tt_core/` | Native host Unity unit tests validating `lib/tt_core/` and `include/board_config.h` via `pio test -e native`. | None |
+| `lib/tt_core/` | Portable pure C++17 core logic (`tt_types`, `SpscRingBuffer`, `hal_interfaces`, `CommandBus`, `EncoderDecoder`, `StepperPulseGenerator`, `OpticalTriggerFilter`, `SafetySupervisor`, and future Stages 2–6 modules). | None |
+| `src/` | Renesas RA4M1 hardware drivers (`src/hal/`: `critical_section`, `port_io`, `FspTimerService`, `OpticalIrq`, `SafetyWdt`), ISRs, UI view, and `setup()` / `loop()`. (Legacy `My-TT-Robot-v3.cpp` remains runnable until Stages 2–6 replace it.) | Yes |
+| `test/` | Native host Unity unit tests (`test_tt_core/`, `test_stage1_core/`) validating `lib/tt_core/` and `include/board_config.h` via `pio test -e native`. | None |
 
 ---
 
@@ -73,8 +73,8 @@
 
 ## 5. Phased Roadmap
 
-- **Stage 0 (Current):** `platformio.ini` hygiene, `include/board_config.h`, `lib/tt_core/` scaffolding, native Unity tests, `ARCHITECTURE.md`, dead code cleanup.
-- **Stage 1:** `FspTimer` ISR (`4 kHz` stepper + `1 kHz` encoder), `OpticalIrq` (`IRQ9`), `SafetyWdt` (`WDT` + `/OE` + `/EN` + E-Stop).
+- **Stage 0 (Complete):** `platformio.ini` hygiene, `include/board_config.h`, `lib/tt_core/` scaffolding, native Unity tests, `ARCHITECTURE.md`, dead code cleanup.
+- **Stage 1 (Current):** Portable `EncoderDecoder`, `StepperPulseGenerator`, `OpticalTriggerFilter`, `SafetySupervisor` in `lib/tt_core/src/`; RA4M1 `src/hal/` wrappers (`critical_section`, `port_io`, `FspTimerService`, `OpticalIrq`, `SafetyWdt`); `test_stage1_core` native tests.
 - **Stage 2:** `I2cBusGuard`, `Pca9685Driver`, `ServoAxis`, `EscController` (replaces `Sweeper` and `RC_ESC`).
 - **Stage 3:** `ConfigSchema` + `DataFlashStore` A/B persistence + non-blocking `115200`-baud `SerialCli`.
 - **Stage 4:** `ShotKinematics` (5/7-lane geometry, 9 spins within `±90°` roll, speed tiers, Magnus pitch/yaw trim LUTs).
