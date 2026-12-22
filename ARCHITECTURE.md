@@ -10,10 +10,10 @@
 
 | Path | Responsibility | Arduino Dependency |
 | :--- | :--- | :---: |
-| `include/board_config.h` | Single source of truth for GPIO pinout, I2C addresses, PCA9685 channels, safety clamps, calibrated axis defaults, NVIC priorities, and `static_assert` invariants. | None |
-| `lib/tt_core/` | Portable pure C++17 core logic (`tt_types`, `SpscRingBuffer`, `hal_interfaces`, `CommandBus`, `EncoderDecoder`, `StepperPulseGenerator`, `OpticalTriggerFilter`, `SafetySupervisor`, `pca9685_math`, `I2cHealthTracker`, `ServoAxis`, `EscController`, `crc32`, `ConfigSchema`/`ConfigStore`, `LogRingBuffer`, `CliParser`, `ShotKinematics`, `FeederFsm`, `DrillCatalog`, `DrillSequencer`, and Stage 6 `LcdShadowBuffer`/`MenuModel`). | None |
-| `src/` | Renesas RA4M1 hardware drivers (`src/hal/`: `critical_section`, `port_io`, `FspTimerService`, `OpticalIrq`, `SafetyWdt`, `I2cBusGuard`, `Pca9685Driver`, `DataFlashStore`, `SerialCli`), ISRs, UI view, and `setup()` / `loop()`. (Legacy `My-TT-Robot-v3.cpp` & `Sweeper.*` remain runnable until Stage 6 cutover.) | Yes |
-| `test/` | Native host Unity unit tests (`test_tt_core/`, `test_stage1_core/`, `test_stage2_actuators/`, `test_stage3_storage_cli/`, `test_stage4_kinematics/`, `test_stage5_drill/`) validating `lib/tt_core/` and `include/board_config.h` via `pio test -e native`. | None |
+| `include/board_config.h` | Single source of truth for GPIO pinout, I2C addresses, PCA9685 channels, safety clamps, calibrated axis defaults, NVIC priorities, `ENABLE_EXT_ESTOP_PIN`, and `static_assert` invariants. | None |
+| `lib/tt_core/` | Portable pure C++17 core logic (`tt_types`, `SpscRingBuffer`, `hal_interfaces`, `CommandBus`, `EncoderDecoder`, `StepperPulseGenerator`, `OpticalTriggerFilter`, `SafetySupervisor`, `pca9685_math`, `I2cHealthTracker`, `ServoAxis`, `EscController`, `crc32`, `ConfigSchema`/`ConfigStore`, `LogRingBuffer`, `CliParser`, `ShotKinematics`, `FeederFsm`, `DrillCatalog`, `DrillSequencer`, `LcdShadowBuffer`, `MenuController`, `RobotApp`). | None |
+| `src/` | Renesas RA4M1 hardware drivers (`src/hal/`: `critical_section`, `port_io`, `FspTimerService`, `OpticalIrq`, `SafetyWdt`, `I2cBusGuard`, `Pca9685Driver`, `Pcf8574Lcd`, `DataFlashStore`, `SerialCli`) and composition root (`src/main.cpp`). Legacy `My-TT-Robot-v3.cpp` & `Sweeper.*` remain on disk untouched but excluded via `build_src_filter`. | Yes |
+| `test/` | Native host Unity unit tests (`test_tt_core/`, `test_stage1_core/`, `test_stage2_actuators/`, `test_stage3_storage_cli/`, `test_stage4_kinematics/`, `test_stage5_drill/`, `test_stage6_ui_app/`) validating `lib/tt_core/` and `include/board_config.h` via `pio test -e native`. | None |
 
 ---
 
@@ -78,9 +78,15 @@
 - **Stage 2 (Complete):** Portable `pca9685_math`, `I2cHealthTracker`, `ServoAxis`, `EscController` in `lib/tt_core/src/`; zero-heap RA4M1 `I2cBusGuard` & `Pca9685Driver` in `src/hal/`; `test_stage2_actuators` native tests.
 - **Stage 3 (Complete):** Portable `crc32`, `ConfigSchema`/`ConfigStore` (A/B ping-pong + IEEE CRC32), `LogRingBuffer`, `CliParser` in `lib/tt_core/src/`; zero-heap RA4M1 `DataFlashStore` (avoids `DataFlashBlockDevice::init()` SDK bug) & non-blocking `115200`-baud `SerialCli` in `src/hal/`; `test_stage3_storage_cli` native tests.
 - **Stage 4 (Complete):** Portable `ShotKinematics` (5/7-lane geometry, 9 spin modes within `±90°` roll, `ExtraHigh` topspin unlock, anti-jam guard, Magnus pitch/yaw trim LUTs) + `ShotDepth` in `lib/tt_core/src/`; `test_stage4_kinematics` exhaustive sweep tests.
-- **Stage 5 (Current):** Portable pipelined `FeederFsm` (launch-tube push/clearance/retract/dwell + open-loop fallback + jam detection), Flash `DrillCatalog` presets, and master `DrillSequencer` FSM (`Fixed`, `Random`, `TwoPoint`, `Preset`, pause/resume, dry-run) in `lib/tt_core/src/`; `test_stage5_drill` native tests.
-- **Stage 6:** Time-sliced `LcdShadowBuffer` (`<= 2` chars/tick) + static table-driven `16×2` menu + `1.5 s` global Soft E-Stop.
+- **Stage 5 (Complete):** Portable pipelined `FeederFsm` (launch-tube push/clearance/retract/dwell + open-loop fallback + jam detection), Flash `DrillCatalog` presets, and master `DrillSequencer` FSM (`Fixed`, `Random`, `TwoPoint`, `Preset`, pause/resume, dry-run) in `lib/tt_core/src/`; `test_stage5_drill` native tests.
+- **Stage 6 (Complete):** Time-sliced `LcdShadowBuffer` (`<= 2` chars/tick, retry-on-error), table-driven `MenuController` with global `1.5 s` Soft E-Stop, portable `RobotApp` orchestrator, zero-heap `Pcf8574Lcd` driver, `src/main.cpp` composition root, `DataFlashStore` redundant buffer removal (`-1 KiB` SRAM), removal of all 5 legacy third-party Arduino libraries (`Adafruit PWM Servo Driver Library`, `RC_ESC`, `LcdMenu`, `LiquidCrystal_I2C`, `SimpleRotary`), and `test_stage6_ui_app` integration tests.
 - **V2 Extension:** 26 Power Pong preset drills in Flash, 9 custom user sequences (Data Flash Blocks `2–3`), and ESP32-S3 WiFi/BLE `RemoteApp` transport adapter.
+
+### Measured `uno_r4_wifi` Footprint (V1 Complete Cutover)
+- **RAM:** `8,148 / 32,768 B` (`24.9%` — `24,620 B` free). Largest app symbols: `g_app` `1,936 B` (incl. `ConfigStore::blockBuf_` `1,024 B`), `g_cli` `600 B`, `g_timer` `308 B`, `g_optical` `164 B`. (`DataFlashStore` contributes `0 B` staging buffer.)
+- **Flash:** `71,452 / 262,144 B` (`27.3%` — `190,692 B` free).
+- **Linked Libraries:** Built-in Renesas/Arduino libraries only (`BlockDevices`, `WDT`, `Wire`) + local `tt_core`.
+- **Native Tests:** `47 / 47 PASS` across 7 Unity suites (`pio test -e native`).
 
 ---
 

@@ -58,6 +58,9 @@ constexpr uint8_t LCD_ROWS = 2U;
 /** @brief Optional hardware E-Stop input (D2 / P104, IRQ1, active-LOW). */
 constexpr uint8_t PIN_EXT_ESTOP = 2U;
 
+/** @brief Set true once an active-LOW hardware E-Stop switch is wired to D2. */
+constexpr bool ENABLE_EXT_ESTOP_PIN = false;
+
 /** @brief PCA9685 /OE kill pin (D4 / P106, active-LOW, ext 10k pull-up to 5V). */
 constexpr uint8_t PIN_PCA_OE = 4U;
 
