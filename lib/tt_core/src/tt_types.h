@@ -83,6 +83,14 @@ enum class SpeedTier : uint8_t {
     Count = 5U /**< Total number of speed tiers. */
 };
 
+/** @brief Normalized table depth zones from net (short) to baseline (long). */
+enum class ShotDepth : uint8_t {
+    Short = 0U, /**< Near net / short serve landing zone. */
+    Mid,        /**< Mid-table landing zone. */
+    Long,       /**< Deep near-baseline landing zone. */
+    Count = 3U  /**< Total number of depth zones. */
+};
+
 /** @brief Drill execution modes (V1 core + V2 sequence slots). */
 enum class DrillMode : uint8_t {
     Fixed = 0U,     /**< Continuous single landing lane (1..5/7). */

@@ -11,9 +11,9 @@
 | Path | Responsibility | Arduino Dependency |
 | :--- | :--- | :---: |
 | `include/board_config.h` | Single source of truth for GPIO pinout, I2C addresses, PCA9685 channels, safety clamps, calibrated axis defaults, NVIC priorities, and `static_assert` invariants. | None |
-| `lib/tt_core/` | Portable pure C++17 core logic (`tt_types`, `SpscRingBuffer`, `hal_interfaces`, `CommandBus`, `EncoderDecoder`, `StepperPulseGenerator`, `OpticalTriggerFilter`, `SafetySupervisor`, `pca9685_math`, `I2cHealthTracker`, `ServoAxis`, `EscController`, `crc32`, `ConfigSchema`/`ConfigStore`, `LogRingBuffer`, `CliParser`, and future Stages 4–6 modules). | None |
-| `src/` | Renesas RA4M1 hardware drivers (`src/hal/`: `critical_section`, `port_io`, `FspTimerService`, `OpticalIrq`, `SafetyWdt`, `I2cBusGuard`, `Pca9685Driver`, `DataFlashStore`, `SerialCli`), ISRs, UI view, and `setup()` / `loop()`. (Legacy `My-TT-Robot-v3.cpp` & `Sweeper.*` remain runnable until Stages 4–6 replace them.) | Yes |
-| `test/` | Native host Unity unit tests (`test_tt_core/`, `test_stage1_core/`, `test_stage2_actuators/`, `test_stage3_storage_cli/`) validating `lib/tt_core/` and `include/board_config.h` via `pio test -e native`. | None |
+| `lib/tt_core/` | Portable pure C++17 core logic (`tt_types`, `SpscRingBuffer`, `hal_interfaces`, `CommandBus`, `EncoderDecoder`, `StepperPulseGenerator`, `OpticalTriggerFilter`, `SafetySupervisor`, `pca9685_math`, `I2cHealthTracker`, `ServoAxis`, `EscController`, `crc32`, `ConfigSchema`/`ConfigStore`, `LogRingBuffer`, `CliParser`, `ShotKinematics`, and future Stages 5–6 modules). | None |
+| `src/` | Renesas RA4M1 hardware drivers (`src/hal/`: `critical_section`, `port_io`, `FspTimerService`, `OpticalIrq`, `SafetyWdt`, `I2cBusGuard`, `Pca9685Driver`, `DataFlashStore`, `SerialCli`), ISRs, UI view, and `setup()` / `loop()`. (Legacy `My-TT-Robot-v3.cpp` & `Sweeper.*` remain runnable until Stages 5–6 replace them.) | Yes |
+| `test/` | Native host Unity unit tests (`test_tt_core/`, `test_stage1_core/`, `test_stage2_actuators/`, `test_stage3_storage_cli/`, `test_stage4_kinematics/`) validating `lib/tt_core/` and `include/board_config.h` via `pio test -e native`. | None |
 
 ---
 
@@ -76,8 +76,8 @@
 - **Stage 0 (Complete):** `platformio.ini` hygiene, `include/board_config.h`, `lib/tt_core/` scaffolding, native Unity tests, `ARCHITECTURE.md`, dead code cleanup.
 - **Stage 1 (Complete):** Portable `EncoderDecoder`, `StepperPulseGenerator`, `OpticalTriggerFilter`, `SafetySupervisor` in `lib/tt_core/src/`; RA4M1 `src/hal/` wrappers (`critical_section`, `port_io`, `FspTimerService`, `OpticalIrq`, `SafetyWdt`); `test_stage1_core` native tests.
 - **Stage 2 (Complete):** Portable `pca9685_math`, `I2cHealthTracker`, `ServoAxis`, `EscController` in `lib/tt_core/src/`; zero-heap RA4M1 `I2cBusGuard` & `Pca9685Driver` in `src/hal/`; `test_stage2_actuators` native tests.
-- **Stage 3 (Current):** Portable `crc32`, `ConfigSchema`/`ConfigStore` (A/B ping-pong + IEEE CRC32), `LogRingBuffer`, `CliParser` in `lib/tt_core/src/`; zero-heap RA4M1 `DataFlashStore` (avoids `DataFlashBlockDevice::init()` SDK bug) & non-blocking `115200`-baud `SerialCli` in `src/hal/`; `test_stage3_storage_cli` native tests.
-- **Stage 4:** `ShotKinematics` (5/7-lane geometry, 9 spins within `±90°` roll, speed tiers, Magnus pitch/yaw trim LUTs).
+- **Stage 3 (Complete):** Portable `crc32`, `ConfigSchema`/`ConfigStore` (A/B ping-pong + IEEE CRC32), `LogRingBuffer`, `CliParser` in `lib/tt_core/src/`; zero-heap RA4M1 `DataFlashStore` (avoids `DataFlashBlockDevice::init()` SDK bug) & non-blocking `115200`-baud `SerialCli` in `src/hal/`; `test_stage3_storage_cli` native tests.
+- **Stage 4 (Current):** Portable `ShotKinematics` (5/7-lane geometry, 9 spin modes within `±90°` roll, `ExtraHigh` topspin unlock, anti-jam guard, Magnus pitch/yaw trim LUTs) + `ShotDepth` in `lib/tt_core/src/`; `test_stage4_kinematics` exhaustive sweep tests.
 - **Stage 5:** `FeederFsm` + `DrillSequencer` (V1: Fixed, Random, 2-Point; open-loop sensor fallback flag).
 - **Stage 6:** Time-sliced `LcdShadowBuffer` (`<= 2` chars/tick) + static table-driven `16×2` menu + `1.5 s` global Soft E-Stop.
 - **V2 Extension:** 26 Power Pong preset drills in Flash, 9 custom user sequences (Data Flash Blocks `2–3`), and ESP32-S3 WiFi/BLE `RemoteApp` transport adapter.
