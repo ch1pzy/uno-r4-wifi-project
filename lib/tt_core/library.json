@@ -1,0 +1,20 @@
+{
+  "name": "tt_core",
+  "version": "0.1.0",
+  "description": "Portable zero-heap C++17 core logic and HAL interfaces for the Table Tennis Robot firmware.",
+  "frameworks": "*",
+  "platforms": "*",
+  "build": {
+    "flags": [
+      "-std=c++17",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-Wshadow",
+      "-Wconversion",
+      "-Waggregate-return",
+      "-fno-exceptions",
+      "-fno-rtti"
+    ]
+  }
+}
