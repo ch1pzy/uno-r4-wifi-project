@@ -115,7 +115,9 @@ right-side topspin,
 right-side backspin 
 no spin (straight).
 
-
+## V2
+differentiate between shot (  bouncing on opponents side)and aserve (bouncing once before the net and then after) > what physics / calibration fields are quireed to dial this in
+refer tp Y&T V-989H  notes above for bounce position
 
  
 
