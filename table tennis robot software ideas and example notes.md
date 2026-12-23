@@ -116,9 +116,9 @@ right-side backspin
 no spin (straight).
 
 ## V2
-differentiate between shot (  bouncing on opponents side)and aserve (bouncing once before the net and then after) > what physics / calibration fields are quireed to dial this in
-refer tp Y&T V-989H  notes above for bounce position
-
+** differentiate between shot (  bouncing on opponents side)and aserve (bouncing once before the net and then after) > what physics / calibration fields are quireed to dial this in
+** refer tp Y&T V-989H  notes above for bounce position
+** is there a speed config var for agitator stepper
  
 
 ## The Power Pong App - Power Pong Australia
