@@ -1,0 +1,9 @@
+0000000000000000000000000000000000000000 a2f5a1e54259fa6b80078c5858563c8ba7a80f62 ch1pzy <me@ch1pzy.com> 1742603410 +1100	commit (initial): init
+a2f5a1e54259fa6b80078c5858563c8ba7a80f62 7895633de4925d5cbf43c05823d116b5be794097 ch1pzy <me@ch1pzy.com> 1742873923 +1100	commit: v4 Code - serial commands removed, menu structure created, servo/sweeper config moved into Struct
+7895633de4925d5cbf43c05823d116b5be794097 ffe348c33db0e67afec2e516cee5b6abf57558a8 ch1pzy <me@ch1pzy.com> 1742877549 +1100	commit: various compilation errors resolved and datatypes fixed.
+ffe348c33db0e67afec2e516cee5b6abf57558a8 ef651caf144d26a1de5688cb60f599a95b628427 ch1pzy <me@ch1pzy.com> 1742878845 +1100	commit: further refinements to make code easier to read
+ef651caf144d26a1de5688cb60f599a95b628427 46f8613b4552cedbc55277dc8df96d4d06fb5a7b ch1pzy <me@ch1pzy.com> 1743036251 +1100	commit: further tweaks, added map function to relevant servo position display or input fields and translated servo definition from microseconds to pulses
+46f8613b4552cedbc55277dc8df96d4d06fb5a7b f642f54a150ea571853cc49f7a2f04d20ddda46d ch1pzy <me@ch1pzy.com> 1743925529 +1000	commit: adapting code to bidirectional esc and adjust menu system to fit into memory available
+f642f54a150ea571853cc49f7a2f04d20ddda46d 49068896c31b55e1394501a4901ac29b7c001e44 ch1pzy <me@ch1pzy.com> 1792900293 +1100	commit: updating planning docs to move forward with implementation
+49068896c31b55e1394501a4901ac29b7c001e44 6eeffefa496c99ec9a79bfa6212426f8dea236dc ch1pzy <me@ch1pzy.com> 1792900789 +1100	commit: updated
+6eeffefa496c99ec9a79bfa6212426f8dea236dc e28b8dfb1daccae4cad59e09e0958cac056744b5 ch1pzy <me@ch1pzy.com> 1792905334 +1100	commit: convert ino to cpp for vscode and setup pio libs
